@@ -22,7 +22,7 @@ logger = logging.getLogger(__name__)
 
 
 def run_eval(flags: list[str] | None = None):
-    venv_path = os.getenv("VENV_PATH")
+    venv_path = ".venv/bin/python"
     try:
         result = subprocess.run(
             [venv_path, "evaluate.py"] + (flags or []),
@@ -56,7 +56,7 @@ def get_coder_prompt():
     return prompt.replace("{statistics}", stats)
 
 
-def coding_loop():
+def synthesis_loop():
     archiver = Archiver()
     editor = WorkspaceEditor(root=Path("."))
     tracker_planner = ResourceTracker("Planning Agent")
@@ -68,12 +68,12 @@ def coding_loop():
     )
     rounds = 1  # to keep track of total rounds
     initial_rounds = 2
-    join_rounds = 5
-    filter_rounds = 5
-    final_rounds = 2
+    join_rounds = int(os.getenv("JOIN_OPT_ROUNDS", "5"))
+    filter_rounds = int(os.getenv("FILTER_OPT_ROUNDS", "5"))
+    final_rounds = int(os.getenv("COMBINED_OPT_ROUNDS", "3"))
 
     planner = OpenAIAgentsSDKWrapper(
-        model="gpt-5.4",
+        model=os.getenv("PLANNER_MODEL", "gpt-5.4"),
         agent_name="Planning Agent",
         conv_name="test_conversation",
         editor=editor,
@@ -89,7 +89,7 @@ def coding_loop():
     )
 
     coder = OpenAIAgentsSDKWrapper(
-        model="gpt-5.4",  # anthropic/claude-sonnet-4-6
+        model=os.getenv("CODER_MODEL", "gpt-5.4"),
         agent_name="Coding Agent",
         conv_name="test_conversation",
         editor=editor,
@@ -162,9 +162,7 @@ def coding_loop():
         with open("outputs/feedback.json", "r") as f:
             feedback = json.load(f)
         if round == 0:
-            # prompt = f"Now we'll focus on the join logic by isolating the queries that contain no filters but multiple tables. As previously, analyze the feedback to guide your next steps. Update the estimator with the apply_patch tool and run evaluate.\n {feedback}"
             prompt = f"Great, the implementation is running! Now we want to improve the estimation accuracy with targeted improvements. We'll start by evaluating the join logic by isolating the queries that contain no filters but multiple tables. Analyze the feedback to guide your next steps. Update the estimator with the apply_patch tool and run evaluate.\n {feedback}"
-            # prompt += "If your estimates are worse than Postgres, the following strategies can help improve accuracy:\n1. Implement a Join Graph: Don't just multiply values. Process joins one by one.\n2. Prioritize PK-FK: Use the self.PK_FK dictionary to detect when a join shouldn't reduce the cardinality significantly (beyond the selectivity of the dimension table)."
         elif round == join_rounds - 1:
             prompt = f"This was the last round focusing on joins. Before moving on you can check the feedback and revert if required, otherwise don't update or run evaluate.\n {feedback}"
         else:
@@ -189,9 +187,7 @@ def coding_loop():
         with open("outputs/feedback.json", "r") as f:
             feedback = json.load(f)
         if round == 0:
-            # prompt = f"Great, the implementation is running! Now we want to improve the estimation accuracy with targeted improvements. We'll start by evaluating the filter performance by looking at single table queries only. Analyze the following feedback to guide your next steps. Update the estimator with the apply_patch tool and run evaluate.\n {feedback}"
             prompt = f"Now we'll focus on the filter performance by looking at single table queries only. Analyze the following feedback to guide your next steps. Validate every relevant column has a basic statistic (e.g. for single column queries). Update the estimator with the apply_patch tool and run evaluate.\n {feedback}"
-            # prompt = f"Now we'll focus on the filter performance by looking at single filter queries only. Analyze the following feedback to guide your next steps. Update the estimator with the apply_patch tool and run evaluate.\n {feedback}"
         elif round == filter_rounds - 1:
             prompt = f"This was the last round focusing on filters. Before moving on you can check the feedback and revert if required, otherwise don't update or run evaluate.\n {feedback}"
         else:
@@ -250,8 +246,8 @@ def coding_loop():
     logger.info(f"Best implementation identified, index: {idx_best}")
     archiver.load_implementation(int(idx_best))
 
-    # run end 2 end evaluation after optimization rounds
-    # run_eval(["--end2end"])
+    # run end2end evaluation after optimization rounds
+    run_eval(["--end2end"])
     archiver.log_optimization_plot()
     tracker_coder.dump(f"{archiver.log_path}/coder_usage.json")
     tracker_planner.dump(f"{archiver.log_path}/planner_usage.json")

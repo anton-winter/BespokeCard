@@ -142,19 +142,7 @@ class Archiver:
                 )
             except Exception as e:
                 logger.error(f"Failed to copy plots directory: {e}")
-        # copy outputs folder into log path
-        # outputs_dir = Path("outputs")
-        # if outputs_dir.exists() and outputs_dir.is_dir():
-        #    try:
-        #        os.system(
-        #            f"cp -r {outputs_dir} {self.log_path / f'iteration_{iteration}' / 'outputs'}"
-        #        )
-        #        logger.info(
-        #            f"Copied outputs directory to {self.log_path / f'iteration_{iteration}' / 'outputs'}"
-        #        )
-        #    except Exception as e:
-        #        logger.error(f"Failed to copy outputs directory: {e}")
-        # copy card_estimator.py into log path
+
         estimator_file = Path("card_estimator.py")
         if estimator_file.exists() and estimator_file.is_file():
             try:

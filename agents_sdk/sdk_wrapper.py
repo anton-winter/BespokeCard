@@ -1,14 +1,10 @@
 from abc import abstractmethod
 from pathlib import Path
-from typing import Any, Callable
 
-# from pipeline.runtime_tracker import RuntimeTracker
 from utils.tools.workspace_editor import WorkspaceEditor
 from utils.tools.shell_tool import CustomShellTool
 from utils.tools.evaluate_tool import EvaluateTool
 from utils.tools.query_tool import QueryTool
-
-# from utils.logging_and_reporting.run_stats_collector import RunStatsCollector
 
 
 class SDKWrapper:
@@ -38,17 +34,17 @@ class SDKWrapper:
         self.workspace_path = workspace_path
         self.workspace_path_absolute = workspace_path_absolute
 
-        assert not Path(self.workspace_path).is_absolute(), (
-            "workspace_path must be a relative path - otherwise caches across different machines/users would not be portable at all"
-        )
-        assert self.workspace_path_absolute.is_absolute(), (
-            "workspace_path_absolute must be an absolute path - it is used for security checks to ensure that the agent does not access files outside of the working directory, so it needs to be an absolute path to do proper checks"
-        )
+        assert not Path(
+            self.workspace_path
+        ).is_absolute(), "workspace_path must be a relative path - otherwise caches across different machines/users would not be portable at all"
+        assert (
+            self.workspace_path_absolute.is_absolute()
+        ), "workspace_path_absolute must be an absolute path - it is used for security checks to ensure that the agent does not access files outside of the working directory, so it needs to be an absolute path to do proper checks"
 
         # has to exist
-        assert workspace_path_absolute.exists(), (
-            f"workspace_path_absolute {workspace_path_absolute} does not exist - it needs to exist for security checks to work properly"
-        )
+        assert (
+            workspace_path_absolute.exists()
+        ), f"workspace_path_absolute {workspace_path_absolute} does not exist - it needs to exist for security checks to work properly"
 
     def __getattr__(self, item):
         return getattr(self._sdk, item)

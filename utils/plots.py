@@ -45,9 +45,9 @@ def q_error_plots(
     """Plots the Q-Error distribution."""
 
     if all:
-        # sample 10% of queries to make visualization possible
+        # sample up to 1000 random queries to avoid cluttering the plot
         np.random.seed(42)
-        sample_size = max(1, len(q_errors) // 10)
+        sample_size = min(1000, len(q_errors))
         sampled_indices = np.random.choice(
             len(q_errors), size=sample_size, replace=False
         )
@@ -56,7 +56,7 @@ def q_error_plots(
 
     plt.figure(figsize=(16, 6))
     for i, grouped in enumerate([True, False]):
-        xlabel = "10% of all logical plans" if all else "Root node logical plans"
+        xlabel = "Plans"
         if grouped:
             # sort only pg q_errors and rearrange ours accordingly
             sorted_indices = sorted(
@@ -118,7 +118,7 @@ def q_error_plots(
     )
 
     plt.yscale("symlog", linthresh=1)
-    plt.xlabel("10% of all plans" if all else "Root node plans")
+    plt.xlabel("Plans")
     plt.ylabel("Improvement Factor (higher is better)")
     plt.tight_layout()
 

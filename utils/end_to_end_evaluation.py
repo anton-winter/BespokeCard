@@ -20,7 +20,7 @@ class QueryExecutor:
         self.connection.autocommit = True
         self.cursor = self.connection.cursor()
         self.cursor.execute(
-            f"set statement_timeout to {os.getenv('end2end_timeout')}000;"
+            f"set statement_timeout to {os.getenv('end2end_timeout', 60)}000;"
         )
 
     def execute(self, query: str):
@@ -53,7 +53,7 @@ def run_and_measure_query(
         result = executor.execute(sql_with_hint)
         if result is None:  # timeout
             return None, int(
-                os.getenv("end2end_timeout")
+                os.getenv("end2end_timeout", 60)
             )  # return timeout value as time
         else:
             execution_time = result[-2][0].split("Execution Time: ")[1].split(" ms")[0]

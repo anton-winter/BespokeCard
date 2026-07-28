@@ -207,13 +207,8 @@ def transform_plans(
         json.dump(flat_plans, f)
 
 
-filter_default_queries(
-    # input_path="data/job_light_subplans.json", output_path="data/job_light_default.json"
-)
-transform_plans(
-    # input_path="data/job_light_default.json",
-    # output_path="data/job_light_default_flat.json",
-)
+filter_default_queries()
+transform_plans()
 
 
 con.close()

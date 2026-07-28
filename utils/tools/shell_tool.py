@@ -4,7 +4,6 @@ import subprocess
 from pathlib import Path
 from typing import Dict, Any
 
-
 logger = logging.getLogger(__name__)
 
 
@@ -20,7 +19,6 @@ class CustomShellTool:
             "env",
             "sql",
             "evaluate",
-            "llm_cache",
             "outputs",
         }
 

@@ -23,7 +23,7 @@ class EvaluateTool:
     def __call__(self) -> str:
         logger.info("Running evaluation tool.")
         try:
-            venv_path = os.getenv("VENV_PATH")
+            venv_path = ".venv/bin/python"
             result = subprocess.run(
                 [venv_path, "evaluate.py"],
                 capture_output=True,

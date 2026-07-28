@@ -138,9 +138,9 @@ def _augment_transitive_join_conds(
     join_by_table_dict = defaultdict(dict)  # table -> column -> [(table, column)]
 
     for table_pair, join_conditions in join_conds.items():
-        assert len(table_pair) == 2, (
-            f"Join condition {table_pair} does not have 2 tables: {join_conds}"
-        )
+        assert (
+            len(table_pair) == 2
+        ), f"Join condition {table_pair} does not have 2 tables: {join_conds}"
 
         for jc in join_conditions:
             # parse join condition
@@ -236,9 +236,9 @@ def _extract_filter_and_join_conds_from_sql(
             # try it with lower case?
             alias_dict[t] = alias_dict[t].lower()
 
-        assert alias_dict[t] in tables, (
-            f"Table/Alias {t} not found in the schema: {tables} \n {alias_dict}"
-        )
+        assert (
+            alias_dict[t] in tables
+        ), f"Table/Alias {t} not found in the schema: {tables} \n {alias_dict}"
 
     # extract the filter columns from the where clause
     where_clause = sql.split("WHERE")[1].strip()
@@ -298,14 +298,14 @@ def _extract_filter_and_join_conds_from_sql(
                     for t in table_aliases:
                         if or_clause.strip().startswith(f"{t}."):
                             or_tables.append(t)
-                assert len(or_tables) == len(or_clauses), (
-                    f"Could not find all tables in the OR clause: {clause}, tables: {table_aliases}"
-                )
+                assert len(or_tables) == len(
+                    or_clauses
+                ), f"Could not find all tables in the OR clause: {clause}, tables: {table_aliases}"
                 or_tables = set(or_tables)
 
-                assert len(or_tables) == 1, (
-                    f"More than one table found in the OR clause: {clause}, tables: {table_aliases}"
-                )
+                assert (
+                    len(or_tables) == 1
+                ), f"More than one table found in the OR clause: {clause}, tables: {table_aliases}"
                 tables_found.append(list(or_tables)[0])
             else:
                 assert " OR " not in clause, f"OR found in clause: {clause}"
@@ -418,9 +418,9 @@ def transform_filter(filter: str):
             literal = None
         elif operator == "IN":
             literal = right.strip()
-            assert literal.startswith("(") and literal.endswith(")"), (
-                f"IN literal not in brackets: {filter}"
-            )
+            assert literal.startswith("(") and literal.endswith(
+                ")"
+            ), f"IN literal not in brackets: {filter}"
             literal = literal[1:-1].split(",")
             literal = [l.strip().strip("'") for l in literal]
         elif operator == "BETWEEN":
@@ -527,9 +527,9 @@ def generate_subplans():
                             )
                         # we do not need to check the other way, since we iterate over all combinations (n^2)
 
-                assert len(tmp_joins) >= len(join_combination) - 1, (
-                    f"Number of join conditions does not match the number of tables in the join combination: {join_combination}, {tmp_joins}, join_conds: {join_conds}"
-                )
+                assert (
+                    len(tmp_joins) >= len(join_combination) - 1
+                ), f"Number of join conditions does not match the number of tables in the join combination: {join_combination}, {tmp_joins}, join_conds: {join_conds}"
 
                 # generate SQL query
                 table_as_strings = []
